@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Token Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Bricolage+Grotesque:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #111114;
+    --card:    #1a1a1f;
+    --input:   #0e0e11;
+    --border:  #2c2c35;
+    --border2: #3a3a45;
+    --accent:  #c8ff00;
+    --blue:    #00d4ff;
+    --red:     #ff4466;
+    --orange:  #ffaa00;
+    --text:    #f2f2f2;
+    --muted:   #6a6a7a;
+    --muted2:  #4a4a58;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Bricolage Grotesque', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 16px 48px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ── Header ── */
+  .app-header {
+    padding: 0 4px;
+    margin-bottom: 8px;
+  }
+
+  .app-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+
+  .app-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  .token-chips {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+
+  .chip.big  { color: var(--accent); border-color: rgba(200,255,0,0.25); }
+  .chip.sml  { color: var(--blue);   border-color: rgba(0,212,255,0.25); }
+
+  /* ── Cards ── */
+  .block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+  }
+
+  .block-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  /* ── Inputs ── */
+  .input-wrap {
+    position: relative;
+  }
+
+  .prefix {
+    position: absolute;
+    left: 14px; top: 50%;
+    transform: translateY(-50%);
+    font-family: 'DM Mono', monospace;
+    font-size: 17px;
+    color: var(--muted2);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    background: var(--input);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px 13px 32px;
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.18s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus { border-color: var(--accent); }
+
+  .no-prefix { padding-left: 14px; }
+
+  .err {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--red);
+    margin-top: 6px;
+    display: none;
+  }
+
+  /* ── Two-col input grid ── */
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .input-col label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .input-col.big label { color: var(--accent); }
+  .input-col.sml label { color: var(--blue); }
+
+  .input-col input { font-size: 16px; padding: 11px 12px; }
+
+  /* ── Button row ── */
+  .btn-row {
+    margin-top: 12px;
+  }
+
+  .btn-reset {
+    width: 100%;
+    padding: 13px 18px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.18s, color 0.18s, background 0.18s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-reset:hover {
+    border-color: var(--red);
+    color: var(--red);
+    background: rgba(255,68,102,0.06);
+  }
+
+  .btn-reset:active { transform: scale(0.97); }
+
+  @keyframes flashReset {
+    0%   { background: rgba(255,68,102,0.18); border-color: var(--red); color: var(--red); }
+    100% { background: transparent; border-color: var(--border2); color: var(--muted); }
+  }
+
+  .btn-reset.flashing { animation: flashReset 0.5s ease forwards; }
+
+  /* ── Toggle ── */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    cursor: pointer;
+    user-select: none;
+    padding: 14px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: border-color 0.18s;
+  }
+
+  .toggle-row:hover { border-color: var(--border2); }
+  .toggle-row.on    { border-color: rgba(200,255,0,0.2); }
+
+  .tog {
+    width: 38px; height: 22px;
+    background: var(--border2);
+    border-radius: 100px;
+    position: relative;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+
+  .tog::after {
+    content: '';
+    width: 16px; height: 16px;
+    background: var(--muted);
+    border-radius: 50%;
+    position: absolute;
+    top: 3px; left: 3px;
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .toggle-row.on .tog { background: rgba(200,255,0,0.18); }
+  .toggle-row.on .tog::after { transform: translateX(16px); background: var(--accent); }
+
+  .tog-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+
+  .toggle-row.on .tog-text { color: var(--text); }
+
+  /* expandable sections */
+  .expandable {
+    display: none;
+    animation: slideDown 0.2s ease;
+  }
+  .expandable.open { display: block; }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ── Result card ── */
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    display: none;
+    animation: popIn 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .result-card.show { display: block; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.96) translateY(6px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .result-stripe {
+    height: 4px;
+    width: 100%;
+  }
+
+  .result-stripe.best   { background: linear-gradient(90deg, var(--accent), #78ff00); }
+  .result-stripe.custom { background: linear-gradient(90deg, var(--blue), #0099cc); }
+  .result-stripe.count  { background: linear-gradient(90deg, var(--orange), #ff7700); }
+
+  .result-inner { padding: 18px 20px; }
+
+  .result-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .result-tag.best   { color: var(--accent); }
+  .result-tag.custom { color: var(--blue); }
+  .result-tag.count  { color: var(--orange); }
+
+  /* Summary rows */
+  .sep { height: 1px; background: var(--border); margin: 12px 0; }
+
+  .sum-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+  }
+
+  .sum-lbl {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .sum-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .v-text  { color: var(--text); }
+  .v-green { color: var(--accent); }
+  .v-red   { color: var(--red); }
+  .v-orange{ color: var(--orange); }
+
+  .badge {
+    display: inline-block;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 100px;
+    margin-left: 6px;
+  }
+  .b-green { background: rgba(200,255,0,0.12);  color: var(--accent); }
+  .b-red   { background: rgba(255,68,102,0.12); color: var(--red); }
+
+  /* Big total for counter */
+  .big-total {
+    text-align: center;
+    padding: 10px 0 6px;
+  }
+  .big-total-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .big-total-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 36px; font-weight: 500;
+    color: var(--orange);
+    letter-spacing: -1px;
+  }
+
+  .breakdown {
+    display: flex; flex-direction: column; gap: 4px;
+    margin-top: 12px;
+  }
+  .bd-row {
+    display: flex; justify-content: space-between;
+    font-family: 'DM Mono', monospace; font-size: 12px;
+  }
+  .bd-lbl { color: var(--muted); }
+  .bd-val { color: var(--text); }
+  .bd-row.bd-total { border-top: 1px solid var(--border); padding-top: 6px; margin-top: 2px; }
+  .bd-row.bd-total .bd-val { color: var(--orange); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="app-header">
+    <div class="app-title">Token Calculator</div>
+    <div class="app-sub">MENSA · BIG €7.60 · SMALL €4.30</div>
+    <div class="token-chips">
+      <span class="chip big">Big €7.60</span>
+      <span class="chip sml">Small €4.30</span>
+    </div>
+  </div>
+
+  <!-- ── SECTION 1: Bill Calculator ── -->
+  <div class="block">
+    <div class="block-label">Bill Amount</div>
+    <div class="input-wrap">
+      <span class="prefix">€</span>
+      <input type="number" id="billInput" min="0" step="0.01" placeholder="0.00" oninput="calculate()">
+    </div>
+    <div class="err" id="billErr">Enter a valid amount.</div>
+    <div class="btn-row">
+      <button class="btn-reset" id="resetBtn" onclick="resetAll()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        Reset
+      </button>
+    </div>
+  
+  </div>
+
+  <!-- ── SECTION 2: Limited tokens ── -->
+  <div class="toggle-row" id="limitToggle" onclick="toggleLimit()">
+    <div class="tog"></div>
+    <span class="tog-text">I have limited tokens</span>
+  </div>
+
+  <div class="expandable" id="limitSection">
+    <div class="block" style="border-radius:14px">
+      <div class="block-label">How many tokens do you have?</div>
+      <div class="input-grid">
+        <div class="input-col big">
+          <label>Big (€7.60)</label>
+          <input type="number" class="no-prefix" id="limitBig" min="0" step="1" placeholder="0" oninput="calculate()">
+        </div>
+        <div class="input-col sml">
+          <label>Small (€4.30)</label>
+          <input type="number" class="no-prefix" id="limitSmall" min="0" step="1" placeholder="0" oninput="calculate()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom result -->
+  <div class="result-card" id="customCard">
+    <div class="result-stripe custom"></div>
+    <div class="result-inner">
+      <div class="result-tag custom">⊹ Result</div>
+      <div class="sum-row">
+        <span class="sum-lbl">Bill</span>
+        <span class="sum-val v-text" id="rCustBillAmt">—</span>
+      </div>
+      <div class="sum-row">
+        <span class="sum-lbl">Your tokens cover</span>
+        <span class="sum-val v-text" id="rCustTotal">—</span>
+      </div>
+      <div class="sum-row">
+        <span class="sum-lbl" id="rCustDiffLbl">Difference</span>
+        <span class="sum-val" id="rCustDiff">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 3: Token Counter ── -->
+  <div class="toggle-row" id="counterToggle" onclick="toggleCounter()">
+    <div class="tog"></div>
+    <span class="tog-text">Count my tokens (no bill needed)</span>
+  </div>
+
+  <div class="expandable" id="counterSection">
+    <div class="block" style="border-radius:14px">
+      <div class="block-label">Enter your tokens</div>
+      <div class="input-grid">
+        <div class="input-col big">
+          <label>Big (€7.60)</label>
+          <input type="number" class="no-prefix" id="cntBig" min="0" step="1" placeholder="0" oninput="countTokens()">
+        </div>
+        <div class="input-col sml">
+          <label>Small (€4.30)</label>
+          <input type="number" class="no-prefix" id="cntSmall" min="0" step="1" placeholder="0" oninput="countTokens()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Counter result -->
+  <div class="result-card" id="countCard">
+    <div class="result-stripe count"></div>
+    <div class="result-inner">
+      <div class="result-tag count">⬡ Total Value</div>
+      <div class="big-total">
+        <div class="big-total-label">Your tokens are worth</div>
+        <div class="big-total-val" id="rCntTotal">€0.00</div>
+      </div>
+      <div class="breakdown">
+        <div class="bd-row">
+          <span class="bd-lbl">Big Tokens</span>
+          <span class="bd-val" id="rCntBigLine">—</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-lbl">Small Tokens</span>
+          <span class="bd-val" id="rCntSmlLine">—</span>
+        </div>
+        <div class="bd-row bd-total">
+          <span class="bd-lbl">Grand Total</span>
+          <span class="bd-val" id="rCntGrand">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .app -->
+
+<script>
+  const BIG   = 7.60;
+  const SMALL = 4.30;
+
+  let limitOn   = false;
+  let counterOn = false;
+
+  /* ── utils ── */
+  function r2(v) { return Math.round(v * 100) / 100; }
+
+  function show(id)  { document.getElementById(id).classList.add('show'); }
+  function hide(id)  { document.getElementById(id).classList.remove('show'); }
+  function open(id)  { document.getElementById(id).classList.add('open'); }
+  function close(id) { document.getElementById(id).classList.remove('open'); }
+
+  /* ── toggles ── */
+  function toggleLimit() {
+    limitOn = !limitOn;
+    document.getElementById('limitToggle').classList.toggle('on', limitOn);
+    limitOn ? open('limitSection') : close('limitSection');
+    if (!limitOn) hide('customCard');
+    else calculate();
+  }
+
+  function toggleCounter() {
+    counterOn = !counterOn;
+    document.getElementById('counterToggle').classList.toggle('on', counterOn);
+    counterOn ? open('counterSection') : close('counterSection');
+    if (!counterOn) hide('countCard');
+    else countTokens();
+  }
+
+  /* ── calculate ── */
+  function calculate() {
+    const raw = parseFloat(document.getElementById('billInput').value);
+    const err = document.getElementById('billErr');
+
+    if (isNaN(raw) || raw <= 0) {
+      err.style.display = 'none';
+      hide('customCard');
+      return;
+    }
+    err.style.display = 'none';
+    const bill = r2(raw);
+
+    if (limitOn) {
+      const ub  = parseInt(document.getElementById('limitBig').value)   || 0;
+      const us  = parseInt(document.getElementById('limitSmall').value) || 0;
+      const tot = r2(ub * BIG + us * SMALL);
+      const df  = r2(tot - bill); /* positive = overpaid, negative = short */
+
+      document.getElementById('rCustBillAmt').textContent = '€' + bill.toFixed(2);
+      document.getElementById('rCustTotal').textContent   = '€' + tot.toFixed(2);
+
+      const cEl  = document.getElementById('rCustDiff');
+      const cLbl = document.getElementById('rCustDiffLbl');
+
+      if (Math.abs(df) < 0.005) {
+        cLbl.textContent = 'Status';
+        cEl.className = 'sum-val v-green';
+        cEl.innerHTML = 'Exact! <span class="badge b-green">Perfect</span>';
+      } else if (df < 0) {
+        cLbl.textContent = 'Still Short';
+        cEl.className = 'sum-val v-red';
+        cEl.innerHTML = '−€' + Math.abs(df).toFixed(2) + ' <span class="badge b-red">Short</span>';
+      } else {
+        cLbl.textContent = 'Extra Paid';
+        cEl.className = 'sum-val v-red';
+        cEl.innerHTML = '+€' + df.toFixed(2) + ' <span class="badge b-red">Overpaid</span>';
+      }
+
+      show('customCard');
+    } else {
+      hide('customCard');
+    }
+  }
+
+  /* ── counter ── */
+  function countTokens() {
+    const b = parseInt(document.getElementById('cntBig').value)   || 0;
+    const s = parseInt(document.getElementById('cntSmall').value) || 0;
+
+    if (b === 0 && s === 0) { hide('countCard'); return; }
+
+    const bv  = r2(b * BIG);
+    const sv  = r2(s * SMALL);
+    const tot = r2(bv + sv);
+
+    document.getElementById('rCntTotal').textContent    = '€' + tot.toFixed(2);
+    document.getElementById('rCntBigLine').textContent  = b + ' × €7.60 = €' + bv.toFixed(2);
+    document.getElementById('rCntSmlLine').textContent  = s + ' × €4.30 = €' + sv.toFixed(2);
+    document.getElementById('rCntGrand').textContent    = '€' + tot.toFixed(2);
+
+    show('countCard');
+  }
+
+  /* ── reset ── */
+  function resetAll() {
+    document.getElementById('billInput').value  = '';
+    document.getElementById('limitBig').value   = '';
+    document.getElementById('limitSmall').value = '';
+    document.getElementById('cntBig').value     = '';
+    document.getElementById('cntSmall').value   = '';
+
+    hide('customCard');
+    hide('countCard');
+
+    document.getElementById('billErr').style.display = 'none';
+
+    if (limitOn)   toggleLimit();
+    if (counterOn) toggleCounter();
+
+    const btn = document.getElementById('resetBtn');
+    btn.classList.remove('flashing');
+    void btn.offsetWidth;
+    btn.classList.add('flashing');
+
+    document.getElementById('billInput').focus();
+  }
+</script>
+</body>
+</html>
